@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2220" height="1430" viewBox="0 0 2220 1430" role="img" aria-labelledby="title description">
+  <title id="title">ERD SIPERPUS - draft</title>
+  <desc id="description">Entity relationship diagram for roles, users, members, catalog, book copies, loans and returns. Full crow's-foot relationships are listed in the relationship panel and in ERD_SIPERPUS.mmd.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #17212b; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #526170; }
+      .section { font-size: 15px; font-weight: 700; letter-spacing: 1px; fill: #526170; }
+      .card { stroke-width: 2; rx: 8; }
+      .identity { fill: #f0f7ff; stroke: #3273a8; }
+      .catalog { fill: #f1f8f2; stroke: #39805c; }
+      .transaction { fill: #fff7eb; stroke: #b66a24; }
+      .entity { font-size: 18px; font-weight: 700; }
+      .field { font-size: 13px; }
+      .key { font-weight: 700; fill: #275b7f; }
+      .rel { font-size: 14px; }
+      .relkey { font-weight: 700; }
+      .link { fill: none; stroke: #667887; stroke-width: 2; marker-end: url(#arrow); }
+      .panel { fill: #ffffff; stroke: #cbd4dc; stroke-width: 1.5; rx: 8; }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,4 L0,8 z" fill="#667887"/>
+    </marker>
+  </defs>
+  <rect width="1820" height="1430" fill="#f7f9fb"/>
+  <text x="52" y="54" class="title">SIPERPUS - Entity Relationship Diagram</text>
+  <text x="52" y="82" class="subtitle">DRAF untuk persetujuan | SQLite | Field bertanda PK/FK/UK adalah kunci</text>
+
+  <text x="52" y="120" class="section">IDENTITAS DAN HAK AKSES</text>
+  <g transform="translate(52 138)">
+    <rect class="card identity" width="405" height="208"/>
+    <text class="entity" x="16" y="29">roles</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan>name VARCHAR(50) UNIQUE</tspan></text>
+    <text class="field" x="16" y="101"><tspan>slug VARCHAR(50) UNIQUE</tspan></text>
+    <text class="field" x="16" y="123"><tspan>description TEXT NULL</tspan></text>
+    <text class="field" x="16" y="145"><tspan>is_system INTEGER 0/1</tspan></text>
+    <text class="field" x="16" y="167"><tspan>created_at, updated_at DATETIME</tspan></text>
+  </g>
+  <g transform="translate(482 138)">
+    <rect class="card identity" width="405" height="252"/>
+    <text class="entity" x="16" y="29">users</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan class="key">FK</tspan><tspan> role_id -&gt; roles.id</tspan></text>
+    <text class="field" x="16" y="101"><tspan>name VARCHAR(150)</tspan></text>
+    <text class="field" x="16" y="123"><tspan>email VARCHAR(255) UNIQUE</tspan></text>
+    <text class="field" x="16" y="145"><tspan>email_verified_at DATETIME NULL</tspan></text>
+    <text class="field" x="16" y="167"><tspan>password VARCHAR(255), hashed</tspan></text>
+    <text class="field" x="16" y="189"><tspan>is_active INTEGER 0/1</tspan></text>
+    <text class="field" x="16" y="211"><tspan>remember_token VARCHAR(100) NULL</tspan></text>
+    <text class="field" x="16" y="233"><tspan>created_at, updated_at DATETIME</tspan></text>
+  </g>
+  <g transform="translate(912 138)">
+    <rect class="card identity" width="405" height="230"/>
+    <text class="entity" x="16" y="29">members</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan class="key">FK, UK</tspan><tspan> user_id -&gt; users.id</tspan></text>
+    <text class="field" x="16" y="101"><tspan>member_no VARCHAR(30) UNIQUE</tspan></text>
+    <text class="field" x="16" y="123"><tspan>phone VARCHAR(30) NULL</tspan></text>
+    <text class="field" x="16" y="145"><tspan>address TEXT NULL</tspan></text>
+    <text class="field" x="16" y="167"><tspan>joined_at DATE</tspan></text>
+    <text class="field" x="16" y="189"><tspan>status VARCHAR(20)</tspan></text>
+    <text class="field" x="16" y="211"><tspan>created_at, updated_at DATETIME</tspan></text>
+  </g>
+  <g transform="translate(1342 138)">
+    <rect class="card identity" width="405" height="208"/>
+    <text class="entity" x="16" y="29">permissions</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan>name VARCHAR(100)</tspan></text>
+    <text class="field" x="16" y="101"><tspan>slug VARCHAR(100) UNIQUE</tspan></text>
+    <text class="field" x="16" y="123"><tspan>description TEXT NULL</tspan></text>
+    <text class="field" x="16" y="145"><tspan>created_at, updated_at DATETIME</tspan></text>
+  </g>
+  <g transform="translate(1772 138)">
+    <rect class="card identity" width="405" height="164"/>
+    <text class="entity" x="16" y="29">permission_role</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK, FK</tspan><tspan> role_id -&gt; roles.id</tspan></text>
+    <text class="field" x="16" y="79"><tspan class="key">PK, FK</tspan><tspan> permission_id -&gt; permissions.id</tspan></text>
+    <text class="field" x="16" y="101"><tspan>Composite primary key</tspan></text>
+    <text class="field" x="16" y="123"><tspan>Pivot; no timestamps</tspan></text>
+  </g>
+
+  <text x="52" y="432" class="section">KATALOG DAN INVENTARIS</text>
+  <g transform="translate(52 450)">
+    <rect class="card catalog" width="405" height="186"/>
+    <text class="entity" x="16" y="29">categories</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan>name VARCHAR(100) UNIQUE</tspan></text>
+    <text class="field" x="16" y="101"><tspan>description TEXT NULL</tspan></text>
+    <text class="field" x="16" y="123"><tspan>created_at, updated_at DATETIME</tspan></text>
+  </g>
+  <g transform="translate(482 450)">
+    <rect class="card catalog" width="405" height="252"/>
+    <text class="entity" x="16" y="29">books</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan class="key">FK</tspan><tspan> category_id -&gt; categories.id</tspan></text>
+    <text class="field" x="16" y="101"><tspan>isbn VARCHAR(20) NULL, UNIQUE</tspan></text>
+    <text class="field" x="16" y="123"><tspan>title VARCHAR(200), author VARCHAR(150)</tspan></text>
+    <text class="field" x="16" y="145"><tspan>publisher VARCHAR(150) NULL</tspan></text>
+    <text class="field" x="16" y="167"><tspan>publication_year INTEGER NULL</tspan></text>
+    <text class="field" x="16" y="189"><tspan>description TEXT NULL</tspan></text>
+    <text class="field" x="16" y="211"><tspan>cover_path VARCHAR(255) NULL</tspan></text>
+    <text class="field" x="16" y="233"><tspan>is_active INTEGER; timestamps</tspan></text>
+  </g>
+  <g transform="translate(912 450)">
+    <rect class="card catalog" width="405" height="208"/>
+    <text class="entity" x="16" y="29">book_copies</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan class="key">FK</tspan><tspan> book_id -&gt; books.id</tspan></text>
+    <text class="field" x="16" y="101"><tspan>inventory_code VARCHAR(50) UNIQUE</tspan></text>
+    <text class="field" x="16" y="123"><tspan>acquired_at DATE NULL</tspan></text>
+    <text class="field" x="16" y="145"><tspan>status: available/on_loan/maintenance</tspan></text>
+    <text class="field" x="16" y="167"><tspan>lost/retired; timestamps</tspan></text>
+  </g>
+
+  <text x="52" y="760" class="section">PEMINJAMAN DAN PENGEMBALIAN</text>
+  <g transform="translate(52 778)">
+    <rect class="card transaction" width="405" height="230"/>
+    <text class="entity" x="16" y="29">loans</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan class="key">FK</tspan><tspan> member_id -&gt; members.id</tspan></text>
+    <text class="field" x="16" y="101"><tspan class="key">FK</tspan><tspan> processed_by_user_id -&gt; users.id</tspan></text>
+    <text class="field" x="16" y="123"><tspan>loan_date DATE, due_date DATE</tspan></text>
+    <text class="field" x="16" y="145"><tspan>status: active/completed</tspan></text>
+    <text class="field" x="16" y="167"><tspan>notes TEXT NULL</tspan></text>
+    <text class="field" x="16" y="189"><tspan>created_at, updated_at DATETIME</tspan></text>
+  </g>
+  <g transform="translate(482 778)">
+    <rect class="card transaction" width="405" height="186"/>
+    <text class="entity" x="16" y="29">loan_items</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan class="key">FK</tspan><tspan> loan_id -&gt; loans.id</tspan></text>
+    <text class="field" x="16" y="101"><tspan class="key">FK</tspan><tspan> book_copy_id -&gt; book_copies.id</tspan></text>
+    <text class="field" x="16" y="123"><tspan>UNIQUE(loan_id, book_copy_id)</tspan></text>
+    <text class="field" x="16" y="145"><tspan>created_at, updated_at DATETIME</tspan></text>
+  </g>
+  <g transform="translate(912 778)">
+    <rect class="card transaction" width="405" height="186"/>
+    <text class="entity" x="16" y="29">returns</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan class="key">FK</tspan><tspan> processed_by_user_id -&gt; users.id</tspan></text>
+    <text class="field" x="16" y="101"><tspan>returned_at DATETIME</tspan></text>
+    <text class="field" x="16" y="123"><tspan>notes TEXT NULL</tspan></text>
+    <text class="field" x="16" y="145"><tspan>created_at, updated_at DATETIME</tspan></text>
+  </g>
+  <g transform="translate(1342 778)">
+    <rect class="card transaction" width="405" height="208"/>
+    <text class="entity" x="16" y="29">return_items</text>
+    <text class="field" x="16" y="57"><tspan class="key">PK</tspan><tspan> id INTEGER</tspan></text>
+    <text class="field" x="16" y="79"><tspan class="key">FK</tspan><tspan> return_id -&gt; returns.id</tspan></text>
+    <text class="field" x="16" y="101"><tspan class="key">FK, UK</tspan><tspan> loan_item_id -&gt; loan_items.id</tspan></text>
+    <text class="field" x="16" y="123"><tspan>condition_on_return: good/damaged</tspan></text>
+    <text class="field" x="16" y="145"><tspan>notes TEXT NULL</tspan></text>
+    <text class="field" x="16" y="167"><tspan>created_at, updated_at DATETIME</tspan></text>
+  </g>
+
+  <g aria-label="Relationship connectors">
+    <path class="link" d="M457 240 H482"/>
+    <path class="link" d="M887 250 H912"/>
+    <path class="link" d="M1747 220 H1772"/>
+    <path class="link" d="M250 346 V410 H1974 V302"/>
+    <path class="link" d="M457 540 H482"/>
+    <path class="link" d="M887 550 H912"/>
+    <path class="link" d="M1317 250 H1330 V730 H250 V778"/>
+    <path class="link" d="M482 330 H470 V718 H450 V778"/>
+    <path class="link" d="M887 330 H900 V720 H1115 V778"/>
+    <path class="link" d="M1115 658 V710 H684 V778"/>
+    <path class="link" d="M457 850 H482"/>
+    <path class="link" d="M1317 850 H1342"/>
+    <path class="link" d="M887 930 H900 V1025 H1544 V986"/>
+  </g>
+
+  <rect class="panel" x="52" y="1040" width="1695" height="326"/>
+  <text x="76" y="1074" class="section">RELASI DAN KARDINALITAS</text>
+  <text x="76" y="1110" class="rel"><tspan class="relkey">1:N</tspan><tspan> roles -&gt; users; categories -&gt; books; books -&gt; book_copies</tspan></text>
+  <text x="76" y="1140" class="rel"><tspan class="relkey">N:M</tspan><tspan> roles &lt;-&gt; permissions melalui permission_role</tspan></text>
+  <text x="76" y="1170" class="rel"><tspan class="relkey">1:0..1</tspan><tspan> users -&gt; members (profil anggota opsional untuk akun)</tspan></text>
+  <text x="76" y="1200" class="rel"><tspan class="relkey">1:N</tspan><tspan> members -&gt; loans; users -&gt; loans/returns (petugas pemroses)</tspan></text>
+  <text x="900" y="1110" class="rel"><tspan class="relkey">1:N</tspan><tspan> loans -&gt; loan_items; book_copies -&gt; loan_items (histori)</tspan></text>
+  <text x="900" y="1140" class="rel"><tspan class="relkey">1:N</tspan><tspan> returns -&gt; return_items</tspan></text>
+  <text x="900" y="1170" class="rel"><tspan class="relkey">1:0..1</tspan><tspan> loan_items -&gt; return_items (belum/sudah dikembalikan)</tspan></text>
+  <text x="76" y="1250" class="subtitle">Jumlah stok tersedia dihitung dari book_copies.status = available; detail field dan asumsi bisnis ada di ERD_SIPERPUS.md.</text>
+  <text x="76" y="1282" class="subtitle">Tabel infrastruktur Laravel (migrations, sessions, cache, jobs, password reset) tidak termasuk entitas domain ini.</text>
+  <text x="76" y="1328" class="subtitle">Draf ini menunggu persetujuan. Tidak ada migration atau perubahan aplikasi yang dibuat.</text>
+</svg>

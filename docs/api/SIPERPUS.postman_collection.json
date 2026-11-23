@@ -1,0 +1,1133 @@
+{
+  "info": {
+    "name": "SIPERPUS REST API v1",
+    "description": "Koleksi resmi API SIPERPUS. Path dan method dicocokkan dengan routes/api.php. Import file ini di Postman melalui Import, ubah baseUrl bila alamat aplikasi berbeda, lalu isi variabel ID dari respons. Nilai ID awal 0 sengaja tidak menunjuk data. Jangan gunakan data produksi untuk request POST, PUT, PATCH, atau DELETE. Route GET Laravel juga menerima HEAD; contoh Postman memakai GET.\n\n## Autentikasi\nKirim POST /api/v1/auth/login tanpa header Origin agar request Postman memakai mode bearer token. Isi email/password, lalu salin data.access_token ke variable accessToken pada Environment Postman aktif (disarankan tandai sebagai secret). Jika memakai collection variable, jangan export koleksi saat token sudah diisi. Semua request selain Login menggunakan Authorization: Bearer {{accessToken}}. Token berlaku mengikuti SANCTUM_TOKEN_EXPIRATION; default proyek 1440 menit (24 jam). Logout mencabut token yang digunakan.\n\nFrontend SPA first-party memakai cookie sesi Sanctum, endpoint sanctum/csrf-cookie, X-XSRF-TOKEN, dan domain stateful; ini berbeda dari autentikasi Postman. CORS hanya ditegakkan browser. Atur CORS_ALLOWED_ORIGINS secara eksplisit untuk origin frontend cross-origin.\n\n## Peran dan akses\nAdmin: kategori, buku, eksemplar, anggota, akun Admin/Petugas, hak akses, peminjaman, pengembalian, katalog, dashboard.\nPetugas: buku, eksemplar, anggota, peminjaman, pengembalian, dashboard sesuai permission.\nAnggota: katalog, dashboard pribadi, riwayat pinjaman sendiri. Semua endpoint terlindungi mensyaratkan akun aktif; role dan permission diperiksa backend.\n\n## Format respons\nResource tunggal: {\"data\": {\"id\": 1, \"name\": \"Contoh\"}}. List paginated: {\"data\": [], \"links\": {\"first\": \"...\", \"last\": \"...\", \"prev\": null, \"next\": null}, \"meta\": {\"current_page\": 1, \"last_page\": 1, \"per_page\": 15, \"total\": 0}}. Detail field resource dan contoh respons tiap kelompok tercantum pada deskripsi folder.\n\nLogin bearer: {\"data\": {\"access_token\": \"<token rahasia>\", \"token_type\": \"Bearer\", \"expires_at\": \"2026-11-24T00:00:00+00:00\", \"user\": {\"id\": 1, \"name\": \"Contoh\", \"email\": \"contoh@example.test\", \"is_active\": true, \"role\": {\"id\": 1, \"name\": \"Admin\", \"slug\": \"admin\"}, \"created_at\": \"2026-11-23T10:00:00.000000Z\", \"updated_at\": \"2026-11-23T10:00:00.000000Z\"}}}. Logout: {\"message\": \"Sesi API berhasil diakhiri.\"}. Delete sukses mengembalikan 204 tanpa body.\n\n## Status HTTP dan bentuk error\n200 sukses membaca/memperbarui; 201 berhasil membuat; 204 berhasil menghapus; 401 token/kredensial tidak valid atau belum autentikasi; 403 role/permission tidak diizinkan; 404 resource tidak ditemukan; 409 konflik aturan bisnis; 422 validasi/aturan transaksi gagal; 429 batas percobaan login terlampaui.\nContoh validasi: {\"message\": \"The given data was invalid.\", \"errors\": {\"title\": [\"The title field is required.\"]}}. Contoh autentikasi: {\"message\": \"Unauthenticated.\"}. Contoh konflik: {\"message\": \"Kategori tidak dapat dihapus karena masih digunakan oleh buku.\"}. Pesan aktual mengikuti konfigurasi Laravel.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Autentikasi",
+      "description": "Login API dengan kredensial akun aktif. Percobaan login dibatasi 6 kali per menit. Setelah login, salin data.access_token ke variable accessToken pada environment Postman aktif.",
+      "item": [
+        {
+          "name": "Login - buat bearer token",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{accountEmail}}\",\n  \"password\": \"{{password}}\",\n  \"device_name\": \"Postman SIPERPUS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "Publik. Field wajib: email, password. device_name opsional, maksimal 100 karakter. remember opsional boolean untuk login sesi first-party; tidak dibutuhkan oleh Postman. Sukses 200 dengan access_token, token_type, expires_at, user. Gagal: 401 kredensial/akun tidak valid, 422 validasi, 429 rate limit."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout - cabut token aktif",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "description": "Memerlukan bearer token. Sukses 200: {\"message\":\"Sesi API berhasil diakhiri.\"}. Token yang sedang dipakai dicabut; request berikutnya dengan token itu akan 401."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Semua role aktif. Bentuk data menyesuaikan role. Contoh Admin/Petugas: {\"data\":{\"role\":\"petugas\",\"metrics\":{\"book_count\":20,\"category_count\":5,\"member_count\":42,\"active_loan_count\":3},\"recent_loans\":[]}}. Contoh Anggota: {\"data\":{\"role\":\"anggota\",\"active_loans\":[],\"recent_loans\":[]}}; daftar pinjaman hanya milik akun tersebut.",
+      "item": [
+        {
+          "name": "Dashboard sesuai role",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/dashboard",
+            "description": "Sukses 200. Admin/Petugas: data.role, data.metrics {book_count, category_count, member_count, active_loan_count}, data.recent_loans. Anggota: data.role=anggota, data.active_loans, data.recent_loans; hanya pinjaman milik akun tersebut. Error 401/403."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Kategori",
+      "description": "Admin dengan permission categories.manage. Collection: {data:[CategoryResource], links, meta}. CategoryResource berisi id, name, description, books_count (bila dihitung), created_at, updated_at. Contoh: {\"data\":{\"id\":12,\"name\":\"Fiksi\",\"description\":\"Cerita\",\"books_count\":4,\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"}}.",
+      "item": [
+        {
+          "name": "Daftar kategori",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories?search=anak&per_page=15",
+            "description": "Query opsional: search (nama, maks 100 karakter), per_page (1-100; default 15). Sukses 200 paginated. Error 401/403/422."
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah kategori",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kategori Contoh Postman\",\n  \"description\": \"Contoh kategori untuk demonstrasi API\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/categories",
+            "description": "name wajib, string unik maksimal 100 karakter; description nullable maksimal 5000. Sukses 201 dengan data CategoryResource. Error 403/422."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail kategori",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "description": "Ganti categoryId dengan ID kategori. Sukses 200 {data: CategoryResource}; 404 bila tidak ada."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah kategori",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kategori Contoh Diperbarui\",\n  \"description\": \"Deskripsi yang diperbarui\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "description": "Metode didukung: PUT atau PATCH. Semua field opsional; name jika dikirim wajib unik dan maksimal 100 karakter. Sukses 200 {data: CategoryResource}; 404/422."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah kategori (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Deskripsi kategori diperbarui\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "description": "Versi partial update. Field yang dikirim opsional; name harus unik bila disertakan. Sukses 200 {data: CategoryResource}; 404/422."
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus kategori",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "description": "Sukses 204 tanpa body. 409 jika kategori masih digunakan buku. Jalankan hanya pada data uji; 401/403/404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Buku",
+      "description": "Admin/Petugas dengan permission books.manage. BookResource berisi id, category_id, isbn, title, author, publisher, publication_year, description, cover_path, is_active, available_copies_count, category, timestamps. Contoh: {\"data\":{\"id\":7,\"category_id\":1,\"isbn\":null,\"title\":\"Contoh\",\"author\":\"Penulis\",\"publisher\":null,\"publication_year\":2024,\"description\":null,\"cover_path\":null,\"is_active\":true,\"available_copies_count\":2,\"category\":{\"id\":1,\"name\":\"Fiksi\",\"description\":null,\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"},\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"}}.",
+      "item": [
+        {
+          "name": "Daftar buku",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/books?search=cerita&category_id={{categoryId}}&is_active=true&available_only=true&per_page=15",
+            "description": "Query opsional: search pada judul/penulis/ISBN (maks 100), category_id, is_active (boolean), available_only (boolean), per_page 1-100 (default 15). Sukses 200 paginated; error 422 bila filter tidak valid."
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah buku",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": {{categoryId}},\n  \"isbn\": null,\n  \"title\": \"Judul Contoh SIPERPUS\",\n  \"author\": \"Penulis Contoh\",\n  \"publisher\": \"Penerbit Contoh\",\n  \"publication_year\": 2024,\n  \"description\": \"Deskripsi contoh\",\n  \"cover_path\": null,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/books",
+            "description": "category_id wajib ID kategori. title wajib maks 200, author wajib maks 150; isbn nullable unik maks 20; publisher nullable maks 150; publication_year 1000 sampai tahun depan; description nullable maks 10000; cover_path nullable maks 255; is_active wajib boolean. Sukses 201 {data: BookResource}; error 422."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail buku",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/books/{{bookId}}",
+            "description": "Sukses 200 {data: BookResource}; 404 bila tidak ada."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah buku",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Judul Contoh SIPERPUS Diperbarui\",\n  \"author\": \"Penulis Contoh\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/books/{{bookId}}",
+            "description": "Metode didukung: PUT atau PATCH. Semua field dari Tambah buku bersifat opsional pada update; jika dikirim harus mematuhi aturan validasinya. Sukses 200 {data: BookResource}; 404/422."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah buku (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Deskripsi buku diperbarui\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/books/{{bookId}}",
+            "description": "Versi partial update. Field yang dikirim opsional dan mengikuti validasi Update buku. Sukses 200 {data: BookResource}; 404/422."
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus buku",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/books/{{bookId}}",
+            "description": "Sukses 204 tanpa body. 409 jika buku masih mempunyai eksemplar. Gunakan data uji."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Eksemplar",
+      "description": "Admin/Petugas dengan permission copies.manage. Status eksemplar: available, on_loan, maintenance, lost, retired. Resource memuat book jika relasi dimuat. Contoh ringkas: {\"data\":{\"id\":9,\"book_id\":7,\"inventory_code\":\"INV-009\",\"acquired_at\":\"2026-01-15\",\"status\":\"available\",\"book\":{\"id\":7,\"category_id\":1,\"isbn\":null,\"title\":\"Contoh\",\"author\":\"Penulis\",\"publisher\":null,\"publication_year\":2024,\"description\":null,\"cover_path\":null,\"is_active\":true,\"category\":{\"id\":1,\"name\":\"Fiksi\",\"description\":null,\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"},\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"},\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"}}.",
+      "item": [
+        {
+          "name": "Daftar eksemplar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/copies?search=INV&book_id={{bookId}}&status=available&per_page=15",
+            "description": "Query opsional: search (kode inventaris/judul, maks 100), book_id, status (available|on_loan|maintenance|lost|retired), per_page 1-100. Sukses 200 paginated; 422 untuk query tidak valid."
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah eksemplar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": {{bookId}},\n  \"inventory_code\": \"INV-POSTMAN-001\",\n  \"acquired_at\": \"2026-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/copies",
+            "description": "book_id wajib ID buku; inventory_code wajib unik maks 50; acquired_at nullable date. Status baru otomatis available. Sukses 201 {data: BookCopyResource}; 422."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail eksemplar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/copies/{{copyId}}",
+            "description": "Sukses 200 {data: BookCopyResource}; 404 bila tidak ada."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah eksemplar",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inventory_code\": \"INV-POSTMAN-001\",\n  \"status\": \"maintenance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/copies/{{copyId}}",
+            "description": "Metode didukung: PUT atau PATCH. Field opsional: book_id, inventory_code unik, acquired_at, status (available|maintenance|lost|retired). Eksemplar on_loan tidak dapat diedit; perubahan identitas setelah ada riwayat dan konflik status menghasilkan 409. Sukses 200; 422 validasi."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah eksemplar (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"maintenance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/copies/{{copyId}}",
+            "description": "Versi partial update. Status eksemplar yang sedang on_loan dikelola melalui pengembalian; konflik dapat menghasilkan 409. Sukses 200; 422 validasi."
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus eksemplar",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/copies/{{copyId}}",
+            "description": "Sukses 204 tanpa body. 409 jika eksemplar sudah tercatat pada riwayat pinjaman. Gunakan data uji."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Anggota",
+      "description": "Admin/Petugas dengan permission members.manage. Pembuatan anggota membuat akun role Anggota dan profil anggota dalam satu transaksi. MemberResource berisi id, user_id, member_no, phone, address, joined_at, status, loans_count, user, timestamps. Contoh: {\"data\":{\"id\":5,\"user_id\":11,\"member_no\":\"M001\",\"phone\":null,\"address\":null,\"joined_at\":\"2026-01-15\",\"status\":\"active\",\"loans_count\":0,\"user\":{\"id\":11,\"name\":\"Anggota Contoh\",\"email\":\"anggota@example.test\",\"is_active\":true},\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"}}.",
+      "item": [
+        {
+          "name": "Daftar anggota",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/members?search=M001&status=active&per_page=15",
+            "description": "Query opsional: search pada nomor anggota/nama/email (maks 100), status (active|inactive), per_page 1-100. Sukses 200 paginated."
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah anggota",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{memberName}}\",\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{password}}\",\n  \"password_confirmation\": \"{{password}}\",\n  \"member_no\": \"{{memberNumber}}\",\n  \"phone\": \"{{memberPhone}}\",\n  \"address\": \"{{memberAddress}}\",\n  \"joined_at\": \"2026-01-15\",\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/members",
+            "description": "name maks 150; email wajib unik; password minimal 8 dan harus cocok dengan password_confirmation; member_no wajib unik maks 30; phone nullable maks 30; address nullable maks 5000; joined_at date; status active|inactive. Sukses 201 {data: MemberResource}; 422."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail anggota",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}",
+            "description": "Sukses 200 {data: MemberResource}; 404 bila tidak ada."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah anggota",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{memberName}}\",\n  \"email\": \"{{memberEmail}}\",\n  \"member_no\": \"{{memberNumber}}\",\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}",
+            "description": "Metode didukung: PUT atau PATCH. Semua field pembuatan bersifat opsional. Jika mengganti password, kirim password dan password_confirmation. Sukses 200; 422 validasi."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah anggota (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{memberPhone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}",
+            "description": "Versi partial update. Field yang dikirim opsional; update password harus menyertakan password_confirmation. Sukses 200; 422."
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus anggota",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}",
+            "description": "Sukses 204 tanpa body. 409 bila anggota memiliki riwayat transaksi. Penghapusan memengaruhi akun terkait; gunakan data uji."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Akun Admin dan Petugas",
+      "description": "Admin dengan permission users.manage. Endpoint ini hanya mengelola akun ber-role Admin/Petugas; akun Anggota dikelola melalui endpoint Anggota. UserResource berisi id, name, email, is_active, role {id,name,slug}, timestamps. Contoh: {\"data\":{\"id\":3,\"name\":\"Petugas Contoh\",\"email\":\"petugas@example.test\",\"is_active\":true,\"role\":{\"id\":2,\"name\":\"Petugas\",\"slug\":\"petugas\"},\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"}}.",
+      "item": [
+        {
+          "name": "Daftar akun petugas/admin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users?search=nama&role=petugas&is_active=true&per_page=15",
+            "description": "Query opsional: search nama/email maks 100, role (admin|petugas), is_active boolean, per_page 1-100. Akun Anggota tidak dikembalikan. Sukses 200 paginated."
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah akun petugas/admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role_id\": {{staffRoleId}},\n  \"name\": \"{{accountName}}\",\n  \"email\": \"{{accountEmail}}\",\n  \"password\": \"{{password}}\",\n  \"password_confirmation\": \"{{password}}\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/users",
+            "description": "role_id wajib ID role Admin atau Petugas; name maks 150; email unik; password minimal 8 dan terkonfirmasi; is_active boolean wajib. Sukses 201 {data: UserResource}; 422."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail akun",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}",
+            "description": "Sukses 200 {data: UserResource}; 404 jika ID tidak ada atau role bukan Admin/Petugas."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah akun",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{accountName}}\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}",
+            "description": "Metode didukung: PUT atau PATCH. Semua field pembuatan opsional pada update; password opsional dan harus terkonfirmasi bila dikirim. Akun sendiri tidak boleh dihapus, dinonaktifkan, atau diganti role (409). Sukses 200; 422/404."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah akun (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{accountName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}",
+            "description": "Versi partial update. Field opsional; akun sendiri tidak dapat dinonaktifkan atau diganti role (409). Sukses 200; 422/404."
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus akun",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}",
+            "description": "Sukses 204 tanpa body. 409 untuk akun sendiri atau akun yang tercatat sebagai petugas transaksi. Gunakan data uji."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Peminjaman",
+      "description": "Admin/Petugas dengan permission loans.manage. Pembuatan pinjaman memakai transaksi database dan hanya menerima anggota aktif serta eksemplar available dari buku aktif. LoanResource berisi id, member, processed_by, loan_date, due_date, status, is_overdue, notes, items_count, items, timestamps. Contoh: {\"data\":{\"id\":8,\"member\":{\"id\":5,\"member_no\":\"M001\",\"name\":\"Anggota Contoh\"},\"processed_by\":{\"id\":3,\"name\":\"Petugas Contoh\"},\"loan_date\":\"2026-11-23\",\"due_date\":\"2026-12-07\",\"status\":\"active\",\"is_overdue\":false,\"notes\":null,\"items_count\":1,\"items\":[{\"id\":14,\"book_copy\":{\"id\":9,\"book_id\":7,\"inventory_code\":\"INV-009\",\"acquired_at\":\"2026-01-15\",\"status\":\"on_loan\",\"book\":{\"id\":7,\"category_id\":1,\"isbn\":null,\"title\":\"Contoh\",\"author\":\"Penulis\",\"publisher\":null,\"publication_year\":2024,\"description\":null,\"cover_path\":null,\"is_active\":true,\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"},\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"},\"return_item\":null}],\"created_at\":\"2026-11-23T10:00:00.000000Z\",\"updated_at\":\"2026-11-23T10:00:00.000000Z\"}}.",
+      "item": [
+        {
+          "name": "Daftar peminjaman",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/loans?search=M001&status=active&per_page=15",
+            "description": "Query opsional: search nomor anggota/nama (maks 100), status active|completed, per_page 1-100. Sukses 200 paginated dengan relasi member, processed_by, items."
+          },
+          "response": []
+        },
+        {
+          "name": "Catat peminjaman",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": {{memberId}},\n  \"processed_by_user_id\": {{staffUserId}},\n  \"loan_date\": \"2026-11-23\",\n  \"due_date\": \"2026-12-07\",\n  \"book_copy_ids\": [{{copyId}}],\n  \"notes\": \"Contoh peminjaman API\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/loans",
+            "description": "Semua field selain notes wajib. due_date harus sama atau setelah loan_date; book_copy_ids array minimal satu ID unik. Anggota harus aktif; petugas pemroses harus akun aktif Admin/Petugas; eksemplar harus available dan bukunya aktif. Sukses 201 {data: LoanResource}; 422 bila aturan bisnis/validasi gagal."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail peminjaman",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/loans/{{loanId}}",
+            "description": "Sukses 200 {data: LoanResource} dengan member, processed_by dan items; 404 bila tidak ada."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pengembalian",
+      "description": "Admin/Petugas dengan permission returns.manage. Pengembalian bersifat transaksional, hanya untuk item pinjaman aktif yang belum pernah dikembalikan. LoanReturnResource berisi id, processed_by, returned_at, notes, items_count, items, timestamps. ReturnItem memuat loan_item, condition_on_return (good|damaged), notes, created_at. Contoh: {\"data\":{\"id\":4,\"processed_by\":{\"id\":3,\"name\":\"Petugas Contoh\"},\"returned_at\":\"2026-11-23T14:30:00.000000Z\",\"notes\":null,\"items_count\":1,\"items\":[{\"id\":12,\"loan_item\":{\"id\":14,\"loan_id\":8,\"inventory_code\":\"INV-009\",\"book_title\":\"Contoh\",\"member_name\":\"Anggota Contoh\"},\"condition_on_return\":\"good\",\"notes\":null,\"created_at\":\"2026-11-23T14:30:00.000000Z\"}],\"created_at\":\"2026-11-23T14:30:00.000000Z\",\"updated_at\":\"2026-11-23T14:30:00.000000Z\"}}.",
+      "item": [
+        {
+          "name": "Daftar pengembalian",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/returns?search=INV&per_page=15",
+            "description": "Query opsional: search nomor anggota/nama/judul/kode inventaris (maks 100), per_page 1-100. Sukses 200 paginated."
+          },
+          "response": []
+        },
+        {
+          "name": "Catat pengembalian",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loan_id\": {{loanId}},\n  \"processed_by_user_id\": {{staffUserId}},\n  \"returned_at\": \"2026-11-23T14:30:00+07:00\",\n  \"loan_item_ids\": [{{loanItemId}}],\n  \"conditions\": {\n    \"{{loanItemId}}\": \"good\"\n  },\n  \"item_notes\": {\n    \"{{loanItemId}}\": \"Dikembalikan dalam kondisi baik\"\n  },\n  \"notes\": \"Contoh pengembalian API\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/returns",
+            "description": "loan_id, processed_by_user_id, returned_at, loan_item_ids dan conditions wajib. conditions harus memetakan setiap ID loan item ke good atau damaged. item_notes memetakan ID item ke catatan opsional. Item harus berasal dari pinjaman tersebut, belum dikembalikan, dan berstatus on_loan. Sukses 201 {data: LoanReturnResource}; 422 bila tidak valid/duplikat."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail pengembalian",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/returns/{{returnId}}",
+            "description": "Sukses 200 {data: LoanReturnResource} termasuk petugas dan item yang dikembalikan; 404 bila tidak ada."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Katalog",
+      "description": "Anggota dengan permission catalog.view; Admin juga dapat melihat katalog bila permission tersedia. Hanya buku aktif yang ditampilkan. Respons list memakai {data:[BookResource],links,meta}; detail memakai {data:BookResource} seperti contoh pada folder Buku.",
+      "item": [
+        {
+          "name": "Cari katalog buku",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/catalog/books?search=cerita&category_id={{categoryId}}&available_only=true&per_page=15",
+            "description": "Query opsional: search pada judul/penulis/ISBN (maks 100), category_id, available_only boolean, per_page 1-100. Sukses 200 paginated BookResource; hanya buku aktif."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail buku katalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/catalog/books/{{bookId}}",
+            "description": "Sukses 200 {data: BookResource}. Buku nonaktif atau tidak ditemukan menghasilkan 404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Riwayat Peminjaman Anggota",
+      "description": "Hanya Anggota dengan permission loans.view-own. Backend membatasi hasil ke anggota yang sedang login; ID anggota lain tidak dapat diakses. Respons memakai LoanResource seperti contoh pada folder Peminjaman.",
+      "item": [
+        {
+          "name": "Riwayat peminjaman saya",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/my/loans?status=active&per_page=15",
+            "description": "Query opsional: status active|completed, per_page 1-100. Sukses 200 paginated LoanResource hanya milik akun yang login. Error 401/403/422."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail pinjaman saya",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/my/loans/{{loanId}}",
+            "description": "Sukses 200 {data: LoanResource} hanya bila pinjaman milik anggota yang login; pinjaman orang lain menghasilkan 404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Hak Akses",
+      "description": "Admin dengan permission permissions.manage. Role Admin tidak dapat diubah melalui API ini; hanya permission role Petugas dan Anggota yang dapat disinkronkan. RoleResource: {id,name,slug,description,permissions:[{id,name,slug}]}. Contoh respons: {\"data\":[{\"id\":2,\"name\":\"Petugas\",\"slug\":\"petugas\",\"description\":null,\"permissions\":[{\"id\":4,\"name\":\"Kelola buku\",\"slug\":\"books.manage\"}]}]}.",
+      "item": [
+        {
+          "name": "Daftar role dan permission",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/access/roles",
+            "description": "Sukses 200 {data: [{id,name,slug,description,permissions:[{id,name,slug}]}]}. Gunakan ID role dan permission yang dikembalikan server."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah permission role Petugas/Anggota",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permission_ids\": [{{permissionId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/access/roles/{{roleId}}",
+            "description": "roleId harus ID Petugas atau Anggota, bukan Admin. permission_ids opsional array ID unik yang harus termasuk izin role tersebut. Nilai array menggantikan seluruh permission role; array kosong mencabut semuanya. Sukses 200 {data: RoleResource}; 404 untuk role tidak dapat diedit; 422 untuk ID permission tidak diizinkan."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "bookId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "copyId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "memberId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "staffUserId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "staffRoleId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "loanId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "loanItemId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "returnId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "roleId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "permissionId",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "accountEmail",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "accountName",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "memberEmail",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "memberName",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "memberNumber",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "memberPhone",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "memberAddress",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}

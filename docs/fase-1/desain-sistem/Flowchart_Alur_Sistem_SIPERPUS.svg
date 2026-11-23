@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="1960" viewBox="0 0 2550 1960" role="img" aria-labelledby="title description">
+  <title id="title">Flowchart Alur Sistem SIPERPUS</title>
+  <desc id="description">Diagram alur aplikasi SIPERPUS dari login, validasi akun, pemeriksaan role dan permission, layanan Admin, Petugas, dan Anggota, hingga logout.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 z" fill="#435466"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #182531; }
+      .title { font-size: 40px; font-weight: 700; }
+      .subtitle { font-size: 20px; fill: #526170; }
+      .section { font-size: 24px; font-weight: 700; }
+      .node-text { font-size: 20px; }
+      .small-text { font-size: 17px; }
+      .edge-label { font-size: 17px; font-weight: 700; fill: #435466; }
+      .flow { fill: none; stroke: #435466; stroke-width: 3; marker-end: url(#arrow); stroke-linecap: round; stroke-linejoin: round; }
+      .start-end { fill: #e8f1fb; stroke: #315d7c; stroke-width: 3; }
+      .common-process { fill: #ffffff; stroke: #526779; stroke-width: 3; }
+      .common-io { fill: #f0f5fa; stroke: #526779; stroke-width: 3; }
+      .decision { fill: #fff3d8; stroke: #a36a18; stroke-width: 3; }
+      .admin-process { fill: #e8f2fb; stroke: #3273a8; stroke-width: 3; }
+      .staff-process { fill: #fff2df; stroke: #ad6c2d; stroke-width: 3; }
+      .member-process { fill: #e8f5ee; stroke: #39805c; stroke-width: 3; }
+      .denied-io { fill: #fff0ef; stroke: #b94a48; stroke-width: 3; }
+      .admin-lane { fill: #f3f8fd; stroke: #c6d9e8; stroke-width: 2; }
+      .staff-lane { fill: #fff9f0; stroke: #ecd7bb; stroke-width: 2; }
+      .member-lane { fill: #f2faf5; stroke: #c8e2d2; stroke-width: 2; }
+      .lane-label-admin { fill: #275b7f; }
+      .lane-label-staff { fill: #925821; }
+      .lane-label-member { fill: #2f704e; }
+      .legend-label { font-size: 16px; fill: #526170; }
+      .footnote { font-size: 16px; fill: #526170; }
+    </style>
+  </defs>
+
+  <rect width="2550" height="1960" fill="#f7f9fb"/>
+
+  <text x="1275" y="58" text-anchor="middle" class="title">FLOWCHART ALUR SISTEM SIPERPUS</text>
+  <text x="1275" y="92" text-anchor="middle" class="subtitle">Sistem Informasi Perpustakaan Berbasis Web · Alur sesuai implementasi Fase 1</text>
+
+  <g aria-label="Legenda simbol flowchart">
+    <rect x="520" y="116" width="42" height="26" rx="13" class="start-end"/>
+    <text x="574" y="135" class="legend-label">Mulai / Selesai</text>
+    <rect x="760" y="116" width="42" height="26" rx="5" class="common-process"/>
+    <text x="814" y="135" class="legend-label">Proses</text>
+    <polygon points="962,116 1005,116 1013,129 1005,142 962,142 954,129" class="common-io"/>
+    <text x="1024" y="135" class="legend-label">Input / Output</text>
+    <polygon points="1204,115 1224,129 1204,143 1184,129" class="decision"/>
+    <text x="1233" y="135" class="legend-label">Keputusan</text>
+    <path d="M1380 129 H1440" class="flow"/>
+    <text x="1454" y="135" class="legend-label">Arah alur</text>
+  </g>
+
+  <rect x="80" y="1080" width="760" height="790" rx="18" class="admin-lane"/>
+  <rect x="895" y="1080" width="760" height="790" rx="18" class="staff-lane"/>
+  <rect x="1710" y="1080" width="760" height="790" rx="18" class="member-lane"/>
+
+  <g aria-label="Alur umum login dan pemilihan role">
+    <path d="M1275 215 V270" class="flow"/>
+    <path d="M1275 345 V390" class="flow"/>
+    <path d="M1275 485 V525" class="flow"/>
+    <path d="M1275 635 V690" class="flow"/>
+    <path d="M1460 762 H1685" class="flow"/>
+    <text x="1530" y="744" class="edge-label">Tidak</text>
+    <path d="M2135 780 H2400 V438 H1590" class="flow"/>
+    <text x="2185" y="760" class="edge-label">Ulangi login</text>
+    <path d="M1275 835 V925" class="flow"/>
+    <text x="1300" y="890" class="edge-label">Ya</text>
+
+    <path d="M1070 995 L465 1115 V1140" class="flow"/>
+    <text x="790" y="1045" class="edge-label">Admin</text>
+    <path d="M1275 1065 V1140" class="flow"/>
+    <text x="1300" y="1105" class="edge-label">Petugas</text>
+    <path d="M1480 995 L2085 1115 V1140" class="flow"/>
+    <text x="1745" y="1045" class="edge-label">Anggota</text>
+  </g>
+
+  <g aria-label="Alur role Admin">
+    <path d="M465 1230 V1270" class="flow"/>
+    <path d="M620 1335 H645" class="flow"/>
+    <text x="615" y="1315" class="edge-label">Tidak</text>
+    <path d="M815 1345 H830 V1185 H785" class="flow"/>
+    <path d="M465 1400 V1440" class="flow"/>
+    <text x="490" y="1424" class="edge-label">Ya</text>
+    <path d="M465 1590 V1610" class="flow"/>
+    <path d="M335 1670 H100 V1185 H145" class="flow"/>
+    <text x="112" y="1650" class="edge-label">Tidak: pilih fitur lain</text>
+    <path d="M465 1730 V1750" class="flow"/>
+    <text x="490" y="1746" class="edge-label">Ya</text>
+    <path d="M465 1815 V1840" class="flow"/>
+  </g>
+
+  <g aria-label="Alur role Petugas">
+    <path d="M1275 1230 V1270" class="flow"/>
+    <path d="M1430 1335 H1460" class="flow"/>
+    <text x="1425" y="1315" class="edge-label">Tidak</text>
+    <path d="M1630 1345 H1645 V1185 H1595" class="flow"/>
+    <path d="M1275 1400 V1440" class="flow"/>
+    <text x="1300" y="1424" class="edge-label">Ya</text>
+    <path d="M1275 1590 V1610" class="flow"/>
+    <path d="M1145 1670 H915 V1185 H955" class="flow"/>
+    <text x="930" y="1650" class="edge-label">Tidak: pilih fitur lain</text>
+    <path d="M1275 1730 V1750" class="flow"/>
+    <text x="1300" y="1746" class="edge-label">Ya</text>
+    <path d="M1275 1815 V1840" class="flow"/>
+  </g>
+
+  <g aria-label="Alur role Anggota">
+    <path d="M2085 1230 V1270" class="flow"/>
+    <path d="M2240 1335 H2270" class="flow"/>
+    <text x="2235" y="1315" class="edge-label">Tidak</text>
+    <path d="M2440 1345 H2455 V1185 H2405" class="flow"/>
+    <path d="M2085 1400 V1440" class="flow"/>
+    <text x="2110" y="1424" class="edge-label">Ya</text>
+    <path d="M2085 1590 V1610" class="flow"/>
+    <path d="M1955 1670 H1730 V1185 H1765" class="flow"/>
+    <text x="1745" y="1650" class="edge-label">Tidak: pilih fitur lain</text>
+    <path d="M2085 1730 V1750" class="flow"/>
+    <text x="2110" y="1746" class="edge-label">Ya</text>
+    <path d="M2085 1815 V1840" class="flow"/>
+  </g>
+
+  <g aria-label="Sesi dan autentikasi">
+    <ellipse cx="1275" cy="180" rx="155" ry="35" class="start-end"/>
+    <text x="1275" y="187" text-anchor="middle" class="node-text" font-weight="700">MULAI</text>
+
+    <rect x="1000" y="270" width="550" height="75" rx="12" class="common-process"/>
+    <text x="1275" y="317" text-anchor="middle" class="node-text">Pengguna membuka aplikasi SIPERPUS</text>
+
+    <polygon points="985,390 1565,390 1590,437 1565,485 985,485 960,437" class="common-io"/>
+    <text x="1275" y="430" text-anchor="middle" class="node-text">
+      <tspan x="1275" dy="0">Form login ditampilkan; pengguna memasukkan</tspan>
+      <tspan x="1275" dy="27">email dan kata sandi</tspan>
+    </text>
+
+    <rect x="960" y="525" width="630" height="110" rx="12" class="common-process"/>
+    <text x="1275" y="557" text-anchor="middle" class="node-text">
+      <tspan x="1275" dy="0">Validasi kredensial dan sesi; periksa akun aktif</tspan>
+      <tspan x="1275" dy="27">serta role yang sah. Anggota juga perlu</tspan>
+      <tspan x="1275" dy="27">profil anggota berstatus aktif.</tspan>
+    </text>
+
+    <polygon points="1275,690 1460,762 1275,835 1090,762" class="decision"/>
+    <text x="1275" y="752" text-anchor="middle" class="node-text">
+      <tspan x="1275" dy="0">Kredensial dan</tspan>
+      <tspan x="1275" dy="26">akun valid?</tspan>
+    </text>
+
+    <polygon points="1685,730 2110,730 2135,780 2110,830 1685,830 1660,780" class="denied-io"/>
+    <text x="1897" y="772" text-anchor="middle" class="node-text">
+      <tspan x="1897" dy="0">Tampilkan pesan login gagal</tspan>
+      <tspan x="1897" dy="27">atau akun tidak aktif</tspan>
+    </text>
+
+    <polygon points="1275,925 1480,995 1275,1065 1070,995" class="decision"/>
+    <text x="1275" y="1003" text-anchor="middle" class="node-text" font-weight="700">Role akun?</text>
+  </g>
+
+  <g aria-label="Layanan Admin">
+    <rect x="145" y="1140" width="640" height="90" rx="12" class="admin-process"/>
+    <text x="465" y="1177" text-anchor="middle" class="node-text">
+      <tspan x="465" dy="0">Dashboard Admin</tspan>
+      <tspan x="465" dy="27">ringkasan dan transaksi terbaru</tspan>
+    </text>
+
+    <polygon points="465,1270 620,1335 465,1400 310,1335" class="decision"/>
+    <text x="465" y="1329" text-anchor="middle" class="small-text">
+      <tspan x="465" dy="0">Role dan izin</tspan>
+      <tspan x="465" dy="23">mengizinkan fitur?</tspan>
+    </text>
+
+    <polygon points="645,1300 790,1300 815,1345 790,1390 645,1390 620,1345" class="denied-io"/>
+    <text x="717" y="1339" text-anchor="middle" class="small-text">
+      <tspan x="717" dy="0">Akses ditolak</tspan>
+      <tspan x="717" dy="22">(403)</tspan>
+    </text>
+
+    <rect x="145" y="1440" width="640" height="150" rx="12" class="admin-process"/>
+    <text x="465" y="1468" text-anchor="middle" class="small-text">
+      <tspan x="465" dy="0">Kelola akun dan permission; kategori; buku</tspan>
+      <tspan x="465" dy="23">dan eksemplar; data anggota; peminjaman</tspan>
+      <tspan x="465" dy="23">dan pengembalian; lihat riwayat transaksi.</tspan>
+      <tspan x="465" dy="23">Dashboard: metrik dan transaksi terbaru.</tspan>
+    </text>
+
+    <polygon points="465,1610 595,1670 465,1730 335,1670" class="decision"/>
+    <text x="465" y="1678" text-anchor="middle" class="small-text" font-weight="700">Pilih logout?</text>
+
+    <rect x="220" y="1750" width="490" height="65" rx="12" class="common-process"/>
+    <text x="465" y="1791" text-anchor="middle" class="small-text">Akhiri sesi dan perbarui token CSRF</text>
+    <ellipse cx="465" cy="1875" rx="130" ry="35" class="start-end"/>
+    <text x="465" y="1882" text-anchor="middle" class="node-text" font-weight="700">SELESAI</text>
+  </g>
+
+  <g aria-label="Layanan Petugas">
+    <rect x="955" y="1140" width="640" height="90" rx="12" class="staff-process"/>
+    <text x="1275" y="1177" text-anchor="middle" class="node-text">
+      <tspan x="1275" dy="0">Dashboard Petugas</tspan>
+      <tspan x="1275" dy="27">ringkasan dan transaksi terbaru</tspan>
+    </text>
+
+    <polygon points="1275,1270 1430,1335 1275,1400 1120,1335" class="decision"/>
+    <text x="1275" y="1329" text-anchor="middle" class="small-text">
+      <tspan x="1275" dy="0">Role dan izin</tspan>
+      <tspan x="1275" dy="23">mengizinkan fitur?</tspan>
+    </text>
+
+    <polygon points="1460,1300 1605,1300 1630,1345 1605,1390 1460,1390 1435,1345" class="denied-io"/>
+    <text x="1532" y="1339" text-anchor="middle" class="small-text">
+      <tspan x="1532" dy="0">Akses ditolak</tspan>
+      <tspan x="1532" dy="22">(403)</tspan>
+    </text>
+
+    <rect x="955" y="1440" width="640" height="150" rx="12" class="staff-process"/>
+    <text x="1275" y="1468" text-anchor="middle" class="small-text">
+      <tspan x="1275" dy="0">Kelola buku dan eksemplar; data anggota;</tspan>
+      <tspan x="1275" dy="23">proses peminjaman dan pengembalian;</tspan>
+      <tspan x="1275" dy="23">lihat riwayat transaksi sesuai izin.</tspan>
+      <tspan x="1275" dy="23">Tidak mengelola akun atau hak akses.</tspan>
+    </text>
+
+    <polygon points="1275,1610 1405,1670 1275,1730 1145,1670" class="decision"/>
+    <text x="1275" y="1678" text-anchor="middle" class="small-text" font-weight="700">Pilih logout?</text>
+
+    <rect x="1030" y="1750" width="490" height="65" rx="12" class="common-process"/>
+    <text x="1275" y="1791" text-anchor="middle" class="small-text">Akhiri sesi dan perbarui token CSRF</text>
+    <ellipse cx="1275" cy="1875" rx="130" ry="35" class="start-end"/>
+    <text x="1275" y="1882" text-anchor="middle" class="node-text" font-weight="700">SELESAI</text>
+  </g>
+
+  <g aria-label="Layanan Anggota">
+    <rect x="1765" y="1140" width="640" height="90" rx="12" class="member-process"/>
+    <text x="2085" y="1177" text-anchor="middle" class="node-text">
+      <tspan x="2085" dy="0">Dashboard Anggota</tspan>
+      <tspan x="2085" dy="27">peminjaman aktif dan riwayat terbaru sendiri</tspan>
+    </text>
+
+    <polygon points="2085,1270 2240,1335 2085,1400 1930,1335" class="decision"/>
+    <text x="2085" y="1329" text-anchor="middle" class="small-text">
+      <tspan x="2085" dy="0">Role dan izin</tspan>
+      <tspan x="2085" dy="23">mengizinkan fitur?</tspan>
+    </text>
+
+    <polygon points="2270,1300 2415,1300 2440,1345 2415,1390 2270,1390 2245,1345" class="denied-io"/>
+    <text x="2342" y="1339" text-anchor="middle" class="small-text">
+      <tspan x="2342" dy="0">Akses ditolak</tspan>
+      <tspan x="2342" dy="22">(403)</tspan>
+    </text>
+
+    <rect x="1765" y="1440" width="640" height="150" rx="12" class="member-process"/>
+    <text x="2085" y="1468" text-anchor="middle" class="small-text">
+      <tspan x="2085" dy="0">Lihat katalog dan detail buku aktif;</tspan>
+      <tspan x="2085" dy="23">lihat riwayat peminjaman milik sendiri;</tspan>
+      <tspan x="2085" dy="23">pantau status aktif/selesai dan keterlambatan.</tspan>
+      <tspan x="2085" dy="23">Data anggota lain tidak dapat diakses.</tspan>
+    </text>
+
+    <polygon points="2085,1610 2215,1670 2085,1730 1955,1670" class="decision"/>
+    <text x="2085" y="1678" text-anchor="middle" class="small-text" font-weight="700">Pilih logout?</text>
+
+    <rect x="1840" y="1750" width="490" height="65" rx="12" class="common-process"/>
+    <text x="2085" y="1791" text-anchor="middle" class="small-text">Akhiri sesi dan perbarui token CSRF</text>
+    <ellipse cx="2085" cy="1875" rx="130" ry="35" class="start-end"/>
+    <text x="2085" y="1882" text-anchor="middle" class="node-text" font-weight="700">SELESAI</text>
+  </g>
+
+  <text x="1275" y="1930" text-anchor="middle" class="footnote">Catatan: ringkasan dan transaksi terbaru tersedia di dashboard; tidak ada menu laporan terpisah pada implementasi saat ini.</text>
+</svg>

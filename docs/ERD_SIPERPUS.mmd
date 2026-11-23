@@ -1,0 +1,135 @@
+erDiagram
+    ROLES ||--o{ USERS : assigns
+    ROLES ||--o{ PERMISSION_ROLE : grants
+    PERMISSIONS ||--o{ PERMISSION_ROLE : includes
+    USERS ||--o| MEMBERS : profile
+    CATEGORIES ||--o{ BOOKS : classifies
+    BOOKS ||--o{ BOOK_COPIES : has_copies
+    MEMBERS ||--o{ LOANS : borrows
+    USERS ||--o{ LOANS : processes
+    LOANS ||--|{ LOAN_ITEMS : contains
+    BOOK_COPIES ||--o{ LOAN_ITEMS : loan_history
+    USERS ||--o{ RETURNS : processes
+    RETURNS ||--|{ RETURN_ITEMS : contains
+    LOAN_ITEMS ||--o| RETURN_ITEMS : settled_by
+
+    ROLES {
+        INTEGER id PK
+        VARCHAR name UK
+        VARCHAR slug UK
+        TEXT description
+        INTEGER is_system
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    PERMISSIONS {
+        INTEGER id PK
+        VARCHAR name
+        VARCHAR slug UK
+        TEXT description
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    PERMISSION_ROLE {
+        INTEGER role_id PK, FK
+        INTEGER permission_id PK, FK
+    }
+
+    USERS {
+        INTEGER id PK
+        INTEGER role_id FK
+        VARCHAR name
+        VARCHAR email UK
+        DATETIME email_verified_at
+        VARCHAR password
+        INTEGER is_active
+        VARCHAR remember_token
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    MEMBERS {
+        INTEGER id PK
+        INTEGER user_id FK, UK
+        VARCHAR member_no UK
+        VARCHAR phone
+        TEXT address
+        DATE joined_at
+        VARCHAR status
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    CATEGORIES {
+        INTEGER id PK
+        VARCHAR name UK
+        TEXT description
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    BOOKS {
+        INTEGER id PK
+        INTEGER category_id FK
+        VARCHAR isbn UK
+        VARCHAR title
+        VARCHAR author
+        VARCHAR publisher
+        INTEGER publication_year
+        TEXT description
+        VARCHAR cover_path
+        INTEGER is_active
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    BOOK_COPIES {
+        INTEGER id PK
+        INTEGER book_id FK
+        VARCHAR inventory_code UK
+        DATE acquired_at
+        VARCHAR status
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    LOANS {
+        INTEGER id PK
+        INTEGER member_id FK
+        INTEGER processed_by_user_id FK
+        DATE loan_date
+        DATE due_date
+        VARCHAR status
+        TEXT notes
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    LOAN_ITEMS {
+        INTEGER id PK
+        INTEGER loan_id FK
+        INTEGER book_copy_id FK
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    RETURNS {
+        INTEGER id PK
+        INTEGER processed_by_user_id FK
+        DATETIME returned_at
+        TEXT notes
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    RETURN_ITEMS {
+        INTEGER id PK
+        INTEGER return_id FK
+        INTEGER loan_item_id FK, UK
+        VARCHAR condition_on_return
+        TEXT notes
+        DATETIME created_at
+        DATETIME updated_at
+    }
